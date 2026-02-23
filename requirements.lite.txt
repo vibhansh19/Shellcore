@@ -1,0 +1,39 @@
+# ShellCore LITE Profile Dependencies
+# Target: 1GB VPS / Old Laptop
+# Includes Redis and sqlite-vss for enhanced features
+
+# Core
+fastapi==0.109.2
+uvicorn[standard]==0.27.1
+pydantic==2.6.1
+pydantic-settings==2.1.0
+pyyaml==6.0.1
+python-dotenv==1.0.0
+cryptography==42.0.2
+aiofiles==23.2.1
+httpx==0.26.0
+
+# Database
+aiosqlite==0.19.0
+sqlite-vss==0.1.2
+
+# Async & Event Bus
+asyncio-mqtt==0.16.0
+redis==5.0.1
+
+# Security
+pynacl==1.5.0
+
+# Channels
+python-telegram-bot==20.8
+discord.py==2.3.2
+
+# WhatsApp (requires Node.js + whatsapp-web.js)
+# Python wrapper for WhatsApp integration
+# pywhatsapp==0.0.1
+
+# Monitoring
+psutil==5.9.8
+
+# Docker support
+docker==7.0.0

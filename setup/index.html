@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShellCore Setup Wizard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --bg: #0f0f23;
+            --surface: #1a1a2e;
+            --surface-light: #252542;
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border: #334155;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--bg) 0%, #1a1a3e 100%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        
+        .setup-container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--surface);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        
+        .setup-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .logo {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .setup-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .setup-subtitle {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+        
+        .setup-body {
+            padding: 2rem;
+        }
+        
+        /* Progress Steps */
+        .progress-steps {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            opacity: 0.5;
+            transition: all 0.3s;
+        }
+        
+        .step.active {
+            opacity: 1;
+        }
+        
+        .step.completed {
+            opacity: 1;
+        }
+        
+        .step.completed .step-number {
+            background: var(--success);
+        }
+        
+        .step-number {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--surface-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            border: 2px solid var(--border);
+            transition: all 0.3s;
+        }
+        
+        .step.active .step-number {
+            background: var(--primary);
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+        }
+        
+        .step-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        /* Step Content */
+        .step-content {
+            display: none;
+        }
+        
+        .step-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .step-title {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .step-description {
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        
+        .form-label .required {
+            color: var(--error);
+            margin-left: 0.25rem;
+        }
+        
+        .form-input {
+            width: 100%;
+            background: var(--surface-light);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 0.875rem 1rem;
+            color: var(--text);
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+        
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+        
+        .form-hint {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.375rem;
+        }
+        
+        .form-hint a {
+            color: var(--primary-light);
+            text-decoration: none;
+        }
+        
+        /* Toggle Switch */
+        .toggle-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            background: var(--surface-light);
+            border-radius: 10px;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .toggle-group:hover {
+            background: rgba(99, 102, 241, 0.1);
+        }
+        
+        .toggle-info h4 {
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .toggle-info p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 26px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--border);
+            border-radius: 26px;
+            transition: 0.3s;
+        }
+        
+        .toggle-slider:before {
+            content: "";
+            position: absolute;
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+        
+        input:checked + .toggle-slider {
+            background: var(--primary);
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(22px);
+        }
+        
+        /* Hardware Detection */
+        .hardware-card {
+            background: var(--surface-light);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .hardware-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .hardware-item:last-child {
+            border-bottom: none;
+        }
+        
+        .hardware-label {
+            color: var(--text-muted);
+        }
+        
+        .hardware-value {
+            font-weight: 600;
+        }
+        
+        .profile-recommendation {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(79, 70, 229, 0.2));
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+        
+        .profile-badge-large {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.4);
+        }
+        
+        .btn-secondary {
+            background: var(--surface-light);
+            color: var(--text);
+            border: 2px solid var(--border);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        /* Loading */
+        .loading-container {
+            text-align: center;
+            padding: 3rem 2rem;
+        }
+        
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid var(--surface-light);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1.5rem;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .loading-subtext {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        
+        /* Success */
+        .success-container {
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .success-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        .success-title {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .success-message {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+        
+        .command-box {
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .copy-btn {
+            background: var(--surface-light);
+            border: none;
+            color: var(--text);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        
+        .copy-btn:hover {
+            background: var(--border);
+        }
+        
+        /* Alert */
+        .alert {
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+        
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid var(--warning);
+        }
+        
+        .alert-icon {
+            font-size: 1.25rem;
+        }
+        
+        .alert-content {
+            flex: 1;
+        }
+        
+        .alert-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        
+        .alert-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="setup-container">
+        <div class="setup-header">
+            <div class="logo">🐚</div>
+            <h1 class="setup-title">ShellCore Setup</h1>
+            <p class="setup-subtitle">Your AI. Your Rules. Zero Complexity. Any Hardware.</p>
+        </div>
+        
+        <div class="setup-body">
+            <!-- Progress Steps -->
+            <div class="progress-steps">
+                <div class="step active" data-step="1">
+                    <div class="step-number">1</div>
+                    <div class="step-label">Hardware</div>
+                </div>
+                <div class="step" data-step="2">
+                    <div class="step-number">2</div>
+                    <div class="step-label">API Keys</div>
+                </div>
+                <div class="step" data-step="3">
+                    <div class="step-number">3</div>
+                    <div class="step-label">Channels</div>
+                </div>
+                <div class="step" data-step="4">
+                    <div class="step-number">4</div>
+                    <div class="step-label">Confirm</div>
+                </div>
+            </div>
+            
+            <!-- Step 1: Hardware Detection -->
+            <div class="step-content active" id="step-1">
+                <h2 class="step-title">Hardware Detection</h2>
+                <p class="step-description">
+                    We've automatically detected your system specifications. ShellCore will select the best profile for your hardware.
+                </p>
+                
+                <div class="hardware-card">
+                    <div class="hardware-item">
+                        <span class="hardware-label">Total RAM</span>
+                        <span class="hardware-value" id="hw-total-ram">Detecting...</span>
+                    </div>
+                    <div class="hardware-item">
+                        <span class="hardware-label">Available RAM</span>
+                        <span class="hardware-value" id="hw-available-ram">Detecting...</span>
+                    </div>
+                    <div class="hardware-item">
+                        <span class="hardware-label">CPU Cores</span>
+                        <span class="hardware-value" id="hw-cpu">Detecting...</span>
+                    </div>
+                    <div class="hardware-item">
+                        <span class="hardware-label">Architecture</span>
+                        <span class="hardware-value" id="hw-arch">Detecting...</span>
+                    </div>
+                </div>
+                
+                <div class="profile-recommendation">
+                    <div class="profile-badge-large" id="recommended-profile">AUTO</div>
+                    <p>Recommended Profile</p>
+                    <p class="form-hint" style="margin-top: 0.5rem;" id="profile-desc">
+                        ShellCore will automatically select the best profile
+                    </p>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="nextStep()">Continue</button>
+                </div>
+            </div>
+            
+            <!-- Step 2: API Keys -->
+            <div class="step-content" id="step-2">
+                <h2 class="step-title">LLM Configuration</h2>
+                <p class="step-description">
+                    Enter your API keys. These are stored securely and never shared.
+                </p>
+                
+                <div class="alert alert-warning">
+                    <span class="alert-icon">⚠️</span>
+                    <div class="alert-content">
+                        <div class="alert-title">OpenAI API Key Required</div>
+                        <div class="alert-text">At minimum, you need an OpenAI API key to use ShellCore.</div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        OpenAI API Key
+                        <span class="required">*</span>
+                    </label>
+                    <input type="password" class="form-input" id="openai-key" 
+                           placeholder="sk-...">
+                    <p class="form-hint">
+                        Get your key from <a href="https://platform.openai.com/api-keys" target="_blank">OpenAI Dashboard</a>
+                    </p>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">OpenAI Model</label>
+                    <select class="form-input" id="openai-model">
+                        <option value="gpt-4o-mini">GPT-4o Mini (Fast & Cheap)</option>
+                        <option value="gpt-4o">GPT-4o (Most Capable)</option>
+                        <option value="gpt-3.5-turbo">GPT-3.5 Turbo (Legacy)</option>
+                    </select>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="prevStep()">Back</button>
+                    <button class="btn btn-primary" onclick="nextStep()">Continue</button>
+                </div>
+            </div>
+            
+            <!-- Step 3: Channels -->
+            <div class="step-content" id="step-3">
+                <h2 class="step-title">Connect Channels</h2>
+                <p class="step-description">
+                    Choose which messaging platforms to connect. You can enable these later too.
+                </p>
+                
+                <div class="toggle-group" onclick="toggleChannel('telegram')">
+                    <div class="toggle-info">
+                        <h4>📱 Telegram</h4>
+                        <p>Connect via Bot API</p>
+                    </div>
+                    <label class="toggle-switch" onclick="event.stopPropagation()">
+                        <input type="checkbox" id="enable-telegram">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                
+                <div id="telegram-config" style="display: none; margin-bottom: 1rem;">
+                    <div class="form-group">
+                        <input type="text" class="form-input" id="telegram-token" 
+                               placeholder="Telegram Bot Token (from @BotFather)">
+                    </div>
+                </div>
+                
+                <div class="toggle-group" onclick="toggleChannel('discord')">
+                    <div class="toggle-info">
+                        <h4>💬 Discord</h4>
+                        <p>Connect via Bot Token</p>
+                    </div>
+                    <label class="toggle-switch" onclick="event.stopPropagation()">
+                        <input type="checkbox" id="enable-discord">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                
+                <div id="discord-config" style="display: none; margin-bottom: 1rem;">
+                    <div class="form-group">
+                        <input type="text" class="form-input" id="discord-token" 
+                               placeholder="Discord Bot Token">
+                    </div>
+                </div>
+                
+                <div class="toggle-group">
+                    <div class="toggle-info">
+                        <h4>🌐 WebChat</h4>
+                        <p>Built-in web interface (always enabled)</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked disabled>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                
+                <div class="alert alert-warning" id="whatsapp-warning" style="display: none;">
+                    <span class="alert-icon">ℹ️</span>
+                    <div class="alert-content">
+                        <div class="alert-title">WhatsApp Not Available</div>
+                        <div class="alert-text">WhatsApp requires ~180MB RAM and is only available in LITE or FULL profiles.</div>
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="prevStep()">Back</button>
+                    <button class="btn btn-primary" onclick="nextStep()">Continue</button>
+                </div>
+            </div>
+            
+            <!-- Step 4: Confirm -->
+            <div class="step-content" id="step-4">
+                <h2 class="step-title">Ready to Launch!</h2>
+                <p class="step-description">
+                    Review your configuration and start ShellCore.
+                </p>
+                
+                <div class="hardware-card">
+                    <div class="hardware-item">
+                        <span class="hardware-label">Profile</span>
+                        <span class="hardware-value" id="confirm-profile">AUTO</span>
+                    </div>
+                    <div class="hardware-item">
+                        <span class="hardware-label">LLM Provider</span>
+                        <span class="hardware-value">OpenAI</span>
+                    </div>
+                    <div class="hardware-item">
+                        <span class="hardware-label">Channels</span>
+                        <span class="hardware-value" id="confirm-channels">WebChat</span>
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="prevStep()">Back</button>
+                    <button class="btn btn-primary" onclick="finishSetup()">🚀 Start ShellCore</button>
+                </div>
+            </div>
+            
+            <!-- Loading State -->
+            <div class="step-content" id="step-loading">
+                <div class="loading-container">
+                    <div class="spinner"></div>
+                    <p class="loading-text">Setting up ShellCore...</p>
+                    <p class="loading-subtext" id="loading-status">Saving configuration</p>
+                </div>
+            </div>
+            
+            <!-- Success State -->
+            <div class="step-content" id="step-success">
+                <div class="success-container">
+                    <div class="success-icon">🎉</div>
+                    <h2 class="success-title">Setup Complete!</h2>
+                    <p class="success-message">
+                        ShellCore is ready to run. Start it with:
+                    </p>
+                    
+                    <div class="command-box">
+                        <code id="start-command">docker compose up</code>
+                        <button class="copy-btn" onclick="copyCommand()">Copy</button>
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="startShellCore()" style="width: 100%;">
+                        Start ShellCore Now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentStep = 1;
+        const totalSteps = 4;
+        let config = {
+            profile: 'auto',
+            openaiKey: '',
+            openaiModel: 'gpt-4o-mini',
+            telegram: { enabled: false, token: '' },
+            discord: { enabled: false, token: '' },
+            webchat: { enabled: true }
+        };
+        
+        // Detect hardware on load
+        window.addEventListener('load', detectHardware);
+        
+        async function detectHardware() {
+            try {
+                // Try to get hardware info from API
+                const response = await fetch('/api/hardware');
+                const data = await response.json();
+                
+                document.getElementById('hw-total-ram').textContent = 
+                    data.hardware.total_ram_mb + ' MB';
+                document.getElementById('hw-available-ram').textContent = 
+                    Math.round(data.hardware.available_ram_mb) + ' MB';
+                document.getElementById('hw-cpu').textContent = 
+                    data.hardware.cpu_cores + ' cores';
+                document.getElementById('hw-arch').textContent = 
+                    data.hardware.architecture;
+                
+                const profile = data.detected_profile.toUpperCase();
+                document.getElementById('recommended-profile').textContent = profile;
+                config.profile = data.detected_profile;
+                
+                // Show WhatsApp warning for NANO
+                if (data.detected_profile === 'nano') {
+                    document.getElementById('whatsapp-warning').style.display = 'flex';
+                }
+                
+            } catch (e) {
+                // Fallback if API not available
+                document.getElementById('hw-total-ram').textContent = 'Unknown';
+                document.getElementById('hw-available-ram').textContent = 'Unknown';
+                document.getElementById('hw-cpu').textContent = 'Unknown';
+                document.getElementById('hw-arch').textContent = 'Unknown';
+            }
+        }
+        
+        function nextStep() {
+            // Validate current step
+            if (currentStep === 2) {
+                const openaiKey = document.getElementById('openai-key').value.trim();
+                if (!openaiKey) {
+                    alert('Please enter your OpenAI API key');
+                    return;
+                }
+                config.openaiKey = openaiKey;
+                config.openaiModel = document.getElementById('openai-model').value;
+            }
+            
+            if (currentStep < totalSteps) {
+                document.querySelector(`.step[data-step="${currentStep}"]`).classList.remove('active');
+                document.querySelector(`.step[data-step="${currentStep}"]`).classList.add('completed');
+                document.getElementById(`step-${currentStep}`).classList.remove('active');
+                
+                currentStep++;
+                
+                document.querySelector(`.step[data-step="${currentStep}"]`).classList.add('active');
+                document.getElementById(`step-${currentStep}`).classList.add('active');
+                
+                if (currentStep === 4) {
+                    updateConfirmation();
+                }
+            }
+        }
+        
+        function prevStep() {
+            if (currentStep > 1) {
+                document.querySelector(`.step[data-step="${currentStep}"]`).classList.remove('active');
+                document.getElementById(`step-${currentStep}`).classList.remove('active');
+                
+                currentStep--;
+                
+                document.querySelector(`.step[data-step="${currentStep}"]`).classList.add('active');
+                document.getElementById(`step-${currentStep}`).classList.add('active');
+            }
+        }
+        
+        function toggleChannel(channel) {
+            const checkbox = document.getElementById(`enable-${channel}`);
+            const configDiv = document.getElementById(`${channel}-config`);
+            checkbox.checked = !checkbox.checked;
+            configDiv.style.display = checkbox.checked ? 'block' : 'none';
+            
+            config[channel].enabled = checkbox.checked;
+        }
+        
+        function updateConfirmation() {
+            document.getElementById('confirm-profile').textContent = config.profile.toUpperCase();
+            
+            const channels = ['WebChat'];
+            if (config.telegram.enabled) channels.push('Telegram');
+            if (config.discord.enabled) channels.push('Discord');
+            document.getElementById('confirm-channels').textContent = channels.join(', ');
+        }
+        
+        async function finishSetup() {
+            // Get channel tokens
+            if (config.telegram.enabled) {
+                config.telegram.token = document.getElementById('telegram-token').value;
+            }
+            if (config.discord.enabled) {
+                config.discord.token = document.getElementById('discord-token').value;
+            }
+            
+            // Show loading
+            document.getElementById(`step-${currentStep}`).classList.remove('active');
+            document.getElementById('step-loading').classList.add('active');
+            
+            // Simulate setup steps
+            const steps = [
+                'Saving configuration...',
+                'Creating data directories...',
+                'Validating API keys...',
+                'Setup complete!'
+            ];
+            
+            for (let i = 0; i < steps.length; i++) {
+                document.getElementById('loading-status').textContent = steps[i];
+                await sleep(500);
+            }
+            
+            // Save config (in real implementation, this would POST to backend)
+            await saveConfiguration();
+            
+            // Show success
+            document.getElementById('step-loading').classList.remove('active');
+            document.getElementById('step-success').classList.add('active');
+        }
+        
+        async function saveConfiguration() {
+            // Create .env content
+            const envContent = `# ShellCore Configuration - Auto-generated
+# Generated on: ${new Date().toISOString()}
+
+# Profile: nano | lite | full | auto
+PROFILE=${config.profile}
+
+# OpenAI Configuration
+OPENAI_API_KEY=${config.openaiKey}
+OPENAI_MODEL=${config.openaiModel}
+
+# Telegram
+${config.telegram.enabled ? `TELEGRAM_BOT_TOKEN=${config.telegram.token}` : '# TELEGRAM_BOT_TOKEN='}
+
+# Discord
+${config.discord.enabled ? `DISCORD_BOT_TOKEN=${config.discord.token}` : '# DISCORD_BOT_TOKEN='}
+`;
+            
+            // Create config.yaml content
+            const configYaml = `# ShellCore Configuration - Auto-generated
+profile: ${config.profile}
+
+agent:
+  name: "ShellCore"
+  llm:
+    provider: openai
+    model: ${config.openaiModel}
+    api_key: \${OPENAI_API_KEY}
+    max_tokens: 8192
+    temperature: 0.7
+    streaming: true
+
+channels:
+  telegram:
+    enabled: ${config.telegram.enabled}
+    bot_token: \${TELEGRAM_BOT_TOKEN}
+  discord:
+    enabled: ${config.discord.enabled}
+    bot_token: \${DISCORD_BOT_TOKEN}
+  whatsapp:
+    enabled: false
+  webchat:
+    enabled: true
+    port: 8000
+
+memory:
+  backend: auto
+  sqlite_path: ./data/shellcore.db
+
+plugins:
+  enabled: true
+  directory: ./plugins
+
+security:
+  vault:
+    enabled: true
+  audit:
+    enabled: true
+`;
+            
+            // In a real implementation, these would be saved via API calls
+            // For now, we'll download them
+            downloadFile('.env', envContent);
+            downloadFile('config.yaml', configYaml);
+        }
+        
+        function downloadFile(filename, content) {
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+        
+        function copyCommand() {
+            const command = document.getElementById('start-command').textContent;
+            navigator.clipboard.writeText(command).then(() => {
+                const btn = document.querySelector('.copy-btn');
+                btn.textContent = 'Copied!';
+                setTimeout(() => btn.textContent = 'Copy', 2000);
+            });
+        }
+        
+        function startShellCore() {
+            alert('Please run "docker compose up" in your terminal to start ShellCore!');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+# ShellCore Configuration File
+# Copy this to config.yaml and customize for your setup
+
+# Profile Selection: nano | lite | full | auto
+# auto = ShellCore detects available RAM and selects the best profile
+profile: auto
+
+# Agent Configuration
+agent:
+  name: "ShellCore"
+  description: "Your AI. Your Rules. Zero Complexity. Any Hardware."
+  # LLM Configuration
+  llm:
+    provider: openai  # openai | anthropic | local
+    model: gpt-4o-mini
+    api_key: ${OPENAI_API_KEY}
+    base_url: null  # For local/self-hosted models
+    max_tokens: 8192        # NANO default (configurable)
+    temperature: 0.7
+    streaming: true         # Always stream for low latency
+    # Context window management
+    context_window: 8192    # NANO: 8K, LITE: 16K, FULL: 32K+
+    summarize_after: 6000   # Compress older messages before limit
+  
+  # Prompt caching (saves tokens + latency)
+  cache_system_prompt: true
+
+# Channel Adapters (enabled based on profile)
+channels:
+  telegram:
+    enabled: true
+    bot_token: ${TELEGRAM_BOT_TOKEN}
+    webhook_url: null  # null = polling mode
+  
+  discord:
+    enabled: true
+    bot_token: ${DISCORD_BOT_TOKEN}
+  
+  whatsapp:
+    enabled: false  # Not available in NANO mode
+    session_path: ./data/whatsapp
+    memory_limit_mb: 150  # LITE mode cap
+  
+  webchat:
+    enabled: true
+    port: 8000
+
+# Memory Configuration (profile-dependent)
+memory:
+  backend: auto  # auto | sqlite | sqlite-vss | chroma | pgvector
+  # SQLite settings (NANO/LITE)
+  sqlite:
+    path: ./data/shellcore.db
+    wal_mode: true  # Write-Ahead Logging for concurrent reads
+  
+  # Vector memory settings (LITE/FULL)
+  vector:
+    dimensions: 384  # all-MiniLM-L6-v2
+    similarity_threshold: 0.75
+
+# Plugin System
+plugins:
+  enabled: true
+  directory: ./plugins
+  sandbox:
+    type: auto  # auto | file | docker | dind
+    # File-based sandbox (NANO)
+    file:
+      read_only: true
+      network_access: false
+      max_cpu_percent: 50
+      max_memory_mb: 64
+    # Docker sandbox (LITE/FULL)
+    docker:
+      image: shellcore-plugin-runner
+      memory_limit: 128m
+
+# Security
+security:
+  vault:
+    enabled: true
+    encryption: AES-256-GCM
+    key_path: ./data/vault.key
+  
+  audit:
+    enabled: true
+    retention_days: 30
+    path: ./data/audit.db
+
+# Event Bus (profile-dependent)
+event_bus:
+  type: auto  # auto | asyncio | redis
+  redis:
+    host: localhost
+    port: 6379
+    db: 0
+
+# Web UI
+web_ui:
+  enabled: true
+  static_path: ./web/static  # NANO mode
+  react_path: ./web/react    # LITE/FULL mode
+
+# Performance Tuning (NANO/LITE)
+performance:
+  lazy_imports: true
+  gc_threshold: [700, 10, 10]  # Tuned for low RAM
+  uvicorn_workers: 1          # NANO: 1, LITE: 2, FULL: auto
+  message_batch_window_ms: 500
+
+# Logging
+logging:
+  level: INFO
+  format: "[{asctime}] {levelname}: {message}"
+  file: ./data/shellcore.log

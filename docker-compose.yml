@@ -1,0 +1,50 @@
+# ShellCore Docker Compose - NANO Profile
+# Target: Raspberry Pi / 512MB VPS
+# RAM: ~70 MB total
+
+version: "3.8"
+
+services:
+  shellcore:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: nano
+    image: shellcore:nano
+    container_name: shellcore
+    
+    # Memory limits - critical for low-spec devices
+    mem_limit: 150m
+    memswap_limit: 150m
+    cpus: '0.8'
+    
+    restart: unless-stopped
+    
+    environment:
+      - PROFILE=auto      # Auto-detects and logs chosen profile
+      - PYTHONDONTWRITEBYTECODE=1
+      - PYTHONUNBUFFERED=1
+      # Add your API keys here or use .env file
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - DISCORD_BOT_TOKEN=${DISCORD_BOT_TOKEN:-}
+    
+    ports:
+      - "8000:8000"
+    
+    volumes:
+      # Configuration
+      - ./config.yaml:/app/config.yaml:ro
+      # Persistent data
+      - shellcore_data:/app/data
+    
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  shellcore_data:
+    driver: local

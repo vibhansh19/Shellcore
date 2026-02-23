@@ -1,0 +1,72 @@
+# ShellCore Docker Compose - LITE Profile
+# Target: 1GB VPS / Old Laptop
+# RAM: ~128 MB (without WhatsApp), ~278 MB (with WhatsApp)
+
+version: "3.8"
+
+services:
+  # Redis for event bus and multi-agent messaging
+  redis:
+    image: redis:7-alpine
+    container_name: shellcore-redis
+    mem_limit: 25m
+    cpus: '0.2'
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes --maxmemory 20mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  # Main ShellCore application
+  shellcore:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: lite
+    image: shellcore:lite
+    container_name: shellcore
+    
+    # Memory limits
+    mem_limit: 512m
+    cpus: '1.0'
+    
+    restart: unless-stopped
+    
+    environment:
+      - PROFILE=lite
+      - PYTHONDONTWRITEBYTECODE=1
+      - PYTHONUNBUFFERED=1
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      # API keys
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - DISCORD_BOT_TOKEN=${DISCORD_BOT_TOKEN:-}
+    
+    ports:
+      - "8000:8000"
+    
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - shellcore_data:/app/data
+    
+    depends_on:
+      redis:
+        condition: service_healthy
+    
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  shellcore_data:
+    driver: local
+  redis_data:
+    driver: local

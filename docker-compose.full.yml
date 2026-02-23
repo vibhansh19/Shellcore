@@ -1,0 +1,170 @@
+# ShellCore Docker Compose - FULL Profile
+# Target: 2GB+ RAM / Modern Hardware
+# RAM: ~573 MB total
+
+version: "3.8"
+
+services:
+  # Redis for event bus
+  redis:
+    image: redis:7-alpine
+    container_name: shellcore-redis
+    mem_limit: 50m
+    cpus: '0.3'
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes --maxmemory 40mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  # PostgreSQL (optional - can use SQLite)
+  postgres:
+    image: postgres:16-alpine
+    container_name: shellcore-postgres
+    mem_limit: 100m
+    cpus: '0.5'
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=shellcore
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-shellcore}
+      - POSTGRES_DB=shellcore
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shellcore"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Chroma vector database
+  chroma:
+    image: chromadb/chroma:latest
+    container_name: shellcore-chroma
+    mem_limit: 200m
+    cpus: '0.5'
+    restart: unless-stopped
+    volumes:
+      - chroma_data:/chroma/chroma
+    environment:
+      - IS_PERSISTENT=TRUE
+      - PERSIST_DIRECTORY=/chroma/chroma
+      - ANONYMIZED_TELEMETRY=FALSE
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/heartbeat"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Prometheus (optional monitoring)
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: shellcore-prometheus
+    mem_limit: 100m
+    cpus: '0.3'
+    restart: unless-stopped
+    volumes:
+      - ./docker/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=15d'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--web.enable-lifecycle'
+    ports:
+      - "9090:9090"
+
+  # Grafana (optional dashboards)
+  grafana:
+    image: grafana/grafana:latest
+    container_name: shellcore-grafana
+    mem_limit: 100m
+    cpus: '0.3'
+    restart: unless-stopped
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./docker/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./docker/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
+  # Main ShellCore application
+  shellcore:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: full
+    image: shellcore:full
+    container_name: shellcore
+    
+    # Memory limits - generous for FULL profile
+    mem_limit: 1024m
+    cpus: '2.0'
+    
+    restart: unless-stopped
+    
+    environment:
+      - PROFILE=full
+      - PYTHONDONTWRITEBYTECODE=1
+      - PYTHONUNBUFFERED=1
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - CHROMA_HOST=chroma
+      - CHROMA_PORT=8000
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=shellcore
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-shellcore}
+      - POSTGRES_DB=shellcore
+      # API keys
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - DISCORD_BOT_TOKEN=${DISCORD_BOT_TOKEN:-}
+    
+    ports:
+      - "8000:8000"
+    
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - shellcore_data:/app/data
+      # Docker socket for plugin sandboxing (DinD)
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      chroma:
+        condition: service_healthy
+    
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  shellcore_data:
+    driver: local
+  redis_data:
+    driver: local
+  postgres_data:
+    driver: local
+  chroma_data:
+    driver: local
+  prometheus_data:
+    driver: local
+  grafana_data:
+    driver: local

@@ -1,0 +1,32 @@
+# ShellCore NANO Profile Dependencies
+# Target: Raspberry Pi / 512MB VPS
+# Minimal dependencies for maximum performance
+
+# Core
+fastapi==0.109.2
+uvicorn[standard]==0.27.1
+pydantic==2.6.1
+pydantic-settings==2.1.0
+pyyaml==6.0.1
+python-dotenv==1.0.0
+cryptography==42.0.2
+aiofiles==23.2.1
+httpx==0.26.0
+
+# Database
+aiosqlite==0.19.0
+
+# Async
+asyncio-mqtt==0.16.0
+
+# Security
+pynacl==1.5.0
+
+# Channels
+python-telegram-bot==20.8
+discord.py==2.3.2
+
+# Monitoring
+psutil==5.9.8
+
+# No Redis, No Chroma, No heavy dependencies

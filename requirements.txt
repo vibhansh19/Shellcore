@@ -1,0 +1,39 @@
+# ShellCore Core Dependencies
+# Install based on profile: requirements.nano.txt | requirements.lite.txt | requirements.full.txt
+
+# Core (All Profiles)
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+pyyaml>=6.0.1
+python-dotenv>=1.0.0
+cryptography>=42.0.0
+aiofiles>=23.2.1
+httpx>=0.26.0
+
+# Database (All Profiles)
+aiosqlite>=0.19.0
+
+# Async (All Profiles)
+asyncio-mqtt>=0.16.0
+
+# Security (All Profiles)
+pynacl>=1.5.0
+
+# Channels (All Profiles)
+python-telegram-bot>=20.7
+discord.py>=2.3.2
+
+# Monitoring (All Profiles)
+psutil>=5.9.6
+
+# --- LITE/FULL Additional Dependencies ---
+# Uncomment in requirements.lite.txt:
+# redis>=5.0.1
+# sqlite-vss>=0.1.2
+
+# Uncomment in requirements.full.txt:
+# chromadb>=0.4.22
+# psycopg2-binary>=2.9.9
+# prometheus-client>=0.19.0
