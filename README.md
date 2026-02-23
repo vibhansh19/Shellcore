@@ -15,7 +15,7 @@ ShellCore is an AI agent platform that runs anywhere — from a Raspberry Pi Zer
 ### Option 1: One-Line Installer (Recommended)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/yourusername/shellcore/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/vibhansh19/shellcore/main/install.sh | bash
 ```
 
 This will:
@@ -29,7 +29,7 @@ This will:
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/shellcore && cd shellcore
+git clone https://github.com/vibhansh19/shellcore && cd shellcore
 
 # Run interactive setup wizard
 ./setup.sh
@@ -38,7 +38,7 @@ git clone https://github.com/yourusername/shellcore && cd shellcore
 ### Option 3: Web-Based Setup
 
 ```bash
-git clone https://github.com/yourusername/shellcore && cd shellcore
+git clone https://github.com/vibhansh19/shellcore && cd shellcore
 ./setup.sh --web
 ```
 
@@ -173,12 +173,12 @@ nano config.yaml
 # Pull and run NANO profile
 docker run -p 8000:8000 \
   -e OPENAI_API_KEY=your_key \
-  ghcr.io/yourusername/shellcore:nano
+  ghcr.io/vibhansh19/shellcore:nano
 
 # Pull and run LITE profile
 docker run -p 8000:8000 \
   -e OPENAI_API_KEY=your_key \
-  ghcr.io/yourusername/shellcore:lite
+  ghcr.io/vibhansh19/shellcore:lite
 ```
 
 ### Multi-Architecture Support
@@ -275,7 +275,7 @@ ShellCore is licensed under the [MIT License](LICENSE).
 </p>
 
 <p align="center">
-  <a href="https://github.com/yourusername/shellcore">GitHub</a> •
-  <a href="https://github.com/yourusername/shellcore/issues">Issues</a> •
-  <a href="https://github.com/yourusername/shellcore/discussions">Discussions</a>
+  <a href="https://github.com/vibhansh19/shellcore">GitHub</a> •
+  <a href="https://github.com/vibhansh19/shellcore/issues">Issues</a> •
+  <a href="https://github.com/vibhansh19/shellcore/discussions">Discussions</a>
 </p>
